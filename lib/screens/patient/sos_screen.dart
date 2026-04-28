@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class SosScreen extends StatefulWidget {
@@ -11,6 +12,8 @@ class SosScreen extends StatefulWidget {
 class _SosScreenState extends State<SosScreen> with SingleTickerProviderStateMixin {
   late AnimationController _pulseCtrl;
   late Animation<double> _pulse;
+  String _caregiverNumber = '123-456-7890';
+  String _normalizedDialNumber = '1234567890';
 
   @override
   void initState() {
@@ -20,6 +23,18 @@ class _SosScreenState extends State<SosScreen> with SingleTickerProviderStateMix
     _pulse = Tween(begin: 0.95, end: 1.05).animate(
       CurvedAnimation(parent: _pulseCtrl, curve: Curves.easeInOut),
     );
+    _loadCaregiverNumber();
+  }
+
+  Future<void> _loadCaregiverNumber() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getString('patient_portal_mobile');
+    if (saved == null || saved.trim().isEmpty || !mounted) return;
+    final normalized = saved.replaceAll(RegExp(r'[^0-9+]'), '');
+    setState(() {
+      _caregiverNumber = saved;
+      _normalizedDialNumber = normalized;
+    });
   }
 
   @override
@@ -29,7 +44,7 @@ class _SosScreenState extends State<SosScreen> with SingleTickerProviderStateMix
   }
 
   Future<void> _callForHelp() async {
-    final uri = Uri(scheme: 'tel', path: '1234567890');
+    final uri = Uri(scheme: 'tel', path: _normalizedDialNumber);
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri);
     } else {
@@ -117,9 +132,9 @@ class _SosScreenState extends State<SosScreen> with SingleTickerProviderStateMix
                 style: TextStyle(color: Colors.white54, fontSize: 18),
               ),
               const SizedBox(height: 16),
-              const Text(
-                '📞  123-456-7890',
-                style: TextStyle(color: Color(0xFFFF6E6E), fontSize: 20, fontWeight: FontWeight.w600, letterSpacing: 1),
+              Text(
+                '📞  $_caregiverNumber',
+                style: const TextStyle(color: Color(0xFFFF6E6E), fontSize: 20, fontWeight: FontWeight.w600, letterSpacing: 1),
               ),
               const Spacer(),
             ]),

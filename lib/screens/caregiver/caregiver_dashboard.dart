@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../db/database_helper.dart';
 import '../../models/memory.dart';
 import '../../models/medication.dart';
+import '../../screens/auth/local_auth_screen.dart';
 import '../../screens/role_selector_screen.dart';
 import 'add_memory_screen.dart';
 import 'add_medication_screen.dart';
@@ -105,6 +107,72 @@ class _CaregiverDashboardState extends State<CaregiverDashboard>
     _loadData();
   }
 
+  Future<void> _setPatientPortalNumber() async {
+    final prefs = await SharedPreferences.getInstance();
+    final ctrl = TextEditingController(
+      text: prefs.getString('patient_portal_mobile') ?? '',
+    );
+
+    if (!mounted) return;
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1C1C2E),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text(
+          'Patient Portal Mobile',
+          style: TextStyle(color: Colors.white),
+        ),
+        content: TextField(
+          controller: ctrl,
+          keyboardType: TextInputType.phone,
+          style: const TextStyle(color: Colors.white),
+          decoration: const InputDecoration(
+            hintText: 'Enter caregiver mobile number',
+            hintStyle: TextStyle(color: Colors.white38),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel', style: TextStyle(color: Colors.white38)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFFF7043),
+            ),
+            onPressed: () async {
+              final input = ctrl.text.trim();
+              if (input.isEmpty) return;
+              final navigator = Navigator.of(ctx);
+              final messenger = ScaffoldMessenger.of(context);
+              await prefs.setString('patient_portal_mobile', input);
+              if (!mounted) return;
+              navigator.pop();
+              messenger.showSnackBar(
+                const SnackBar(
+                  content: Text('Patient portal mobile updated.'),
+                ),
+              );
+            },
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _logout() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('is_authenticated', false);
+    await prefs.remove('role');
+    if (!mounted) return;
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const LocalAuthScreen()),
+      (route) => false,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -143,6 +211,18 @@ class _CaregiverDashboardState extends State<CaregiverDashboard>
             ],
           ),
         ),
+        actions: [
+          IconButton(
+            tooltip: 'Set patient mobile',
+            onPressed: _setPatientPortalNumber,
+            icon: const Icon(Icons.phone_rounded, color: Colors.white70),
+          ),
+          IconButton(
+            tooltip: 'Logout',
+            onPressed: _logout,
+            icon: const Icon(Icons.logout_rounded, color: Colors.white70),
+          ),
+        ],
         bottom: TabBar(
           controller: _tabController,
           indicatorColor: const Color(0xFFFF7043),

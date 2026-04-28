@@ -68,7 +68,7 @@ class _FaceScanScreenState extends State<FaceScanScreen>
     await Future.delayed(const Duration(seconds: 3));
     _scanAnim.stop();
     setState(() { _scanning = false; _scanDone = true; });
-    await _tts.speak('Identity confirmed. This is your son, David.');
+    await _tts.speak('Identity confirmed. This is your son, Shahnawaz.');
   }
 
   void _reset() {
@@ -154,7 +154,7 @@ class _FaceScanScreenState extends State<FaceScanScreen>
                     SizedBox(height: 8),
                     Text('Identity Confirmed', style: TextStyle(color: Colors.greenAccent, fontSize: 20, fontWeight: FontWeight.w700)),
                     SizedBox(height: 4),
-                    Text('This is your son, David.', style: TextStyle(color: Colors.white, fontSize: 18)),
+                    Text('This is your son, Shahnawaz.', style: TextStyle(color: Colors.white, fontSize: 18)),
                   ]),
                 ),
               ]),

@@ -1,8 +1,10 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../db/database_helper.dart';
 import '../../models/medication.dart';
+import '../../screens/auth/local_auth_screen.dart';
 import '../../screens/role_selector_screen.dart';
 import 'memory_feed_screen.dart';
 import 'face_scan_screen.dart';
@@ -111,6 +113,17 @@ class _PatientHomeScreenState extends State<PatientHomeScreen> {
     setState(() => _showAlarmOverlay = false);
   }
 
+  Future<void> _logout() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('is_authenticated', false);
+    await prefs.remove('role');
+    if (!mounted) return;
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const LocalAuthScreen()),
+      (route) => false,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -141,10 +154,17 @@ class _PatientHomeScreenState extends State<PatientHomeScreen> {
                       ),
                     ),
                     const SizedBox(width: 14),
-                    const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('Good day!', style: TextStyle(color: Colors.white70, fontSize: 16)),
-                      Text('Kinnect', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.5)),
-                    ]),
+                    const Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text('Good day!', style: TextStyle(color: Colors.white70, fontSize: 16)),
+                        Text('Kinnect', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.5)),
+                      ]),
+                    ),
+                    IconButton(
+                      tooltip: 'Logout',
+                      onPressed: _logout,
+                      icon: const Icon(Icons.logout_rounded, color: Colors.white70),
+                    ),
                   ]),
                   const SizedBox(height: 32),
                   const Text(

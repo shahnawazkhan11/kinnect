@@ -1,11 +1,34 @@
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-class SafeReturnScreen extends StatelessWidget {
+class SafeReturnScreen extends StatefulWidget {
   const SafeReturnScreen({super.key});
 
-  static const String _caregiverNumber = '+1-123-456-7890';
-  static const String _qrData = 'tel:+11234567890';
+  @override
+  State<SafeReturnScreen> createState() => _SafeReturnScreenState();
+}
+
+class _SafeReturnScreenState extends State<SafeReturnScreen> {
+  String _caregiverNumber = '+1-123-456-7890';
+  String _qrData = 'tel:+11234567890';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadCaregiverNumber();
+  }
+
+  Future<void> _loadCaregiverNumber() async {
+    final prefs = await SharedPreferences.getInstance();
+    final savedNumber = prefs.getString('patient_portal_mobile');
+    if (savedNumber == null || savedNumber.trim().isEmpty || !mounted) return;
+    final normalized = savedNumber.replaceAll(RegExp(r'[^0-9+]'), '');
+    setState(() {
+      _caregiverNumber = savedNumber;
+      _qrData = 'tel:$normalized';
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -18,7 +41,7 @@ class SafeReturnScreen extends StatelessWidget {
         elevation: 0,
       ),
       body: SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 28),
           child: Column(
             children: [
@@ -84,7 +107,7 @@ class SafeReturnScreen extends StatelessWidget {
                   ]),
                 ]),
               ),
-              const Spacer(),
+              const SizedBox(height: 20),
               const Text(
                 'This QR code encodes the caregiver\'s phone number.',
                 textAlign: TextAlign.center,
